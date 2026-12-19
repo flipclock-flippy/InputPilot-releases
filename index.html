@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InputPilot — 맥 한영 전환, 신경 쓰지 마세요</title>
+<meta name="description" content="앱마다 알맞은 입력소스로 자동 전환, 오른쪽 ⌘ 같은 편한 한영 전환 키, 윈도우에서 깨지지 않는 한글 파일 이름. macOS 메뉴 막대 앱.">
+<meta property="og:title" content="InputPilot — 맥 한영 전환, 신경 쓰지 마세요">
+<meta property="og:description" content="앱별 자동 전환 · 편한 전환 키 · 윈도우용 한글 파일 이름">
+<meta property="og:image" content="assets/icon.png">
+<link rel="icon" href="assets/favicon.png">
+<style>
+  :root {
+    --bg: #f5f5f7; --card: rgba(255,255,255,.72); --text: #1d1d1f; --sub: #6e6e73;
+    --line: rgba(0,0,0,.08); --accent: #e8553f; --accent2: #0a66ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0b0d; --card: rgba(255,255,255,.06); --text: #f5f5f7; --sub: #a1a1a6; --line: rgba(255,255,255,.1); }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.hero { padding: 96px 0 72px; text-align: center; position: relative; overflow: hidden; }
+  header.hero::before {
+    content: ""; position: absolute; inset: -40% -10% auto; height: 520px; z-index: -1;
+    background: radial-gradient(closest-side, rgba(232,85,63,.18), transparent 70%),
+                radial-gradient(closest-side at 70% 60%, rgba(10,102,255,.14), transparent 70%);
+    filter: blur(20px);
+  }
+  .icon { width: 128px; height: 128px; filter: drop-shadow(0 18px 30px rgba(0,0,0,.25)); }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.15; letter-spacing: -.02em; margin: 28px 0 16px; }
+  .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--sub); max-width: 640px; margin: 0 auto; }
+  .cta { margin-top: 36px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 999px;
+    font-weight: 600; font-size: 17px; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .primary { background: var(--text); color: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .ghost { border: 1px solid var(--line); color: var(--text); background: var(--card); backdrop-filter: blur(20px); }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--sub); }
+
+  section { padding: 56px 0; }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.015em; text-align: center; margin-bottom: 12px; }
+  .sub { text-align: center; color: var(--sub); margin-bottom: 40px; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px;
+    backdrop-filter: blur(24px) saturate(1.4);
+  }
+  .card .em { font-size: 30px; width: 56px; height: 56px; display: grid; place-items: center;
+    border-radius: 16px; background: rgba(232,85,63,.12); margin-bottom: 16px; }
+  .card h3 { font-size: 20px; margin-bottom: 8px; }
+  .card p { color: var(--sub); }
+  .demo { display: inline-flex; gap: 10px; align-items: center; margin-top: 14px; padding: 10px 14px;
+    border-radius: 12px; background: rgba(127,127,127,.1); font-family: ui-monospace, Menlo, monospace; font-size: 15px; }
+  .bad { color: #d6402c; } .good { color: #1f9d55; }
+  kbd { font-family: inherit; font-size: .9em; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--card); }
+
+  .trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .trust div { padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); }
+  .trust b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .trust span { color: var(--sub); font-size: 15px; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; max-width: 640px; margin: 0 auto; }
+  ol.steps li { counter-increment: s; position: relative; padding: 14px 0 14px 52px; border-bottom: 1px solid var(--line); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 12px; width: 32px; height: 32px;
+    border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-weight: 700; }
+
+  details { max-width: 720px; margin: 0 auto 12px; border: 1px solid var(--line); border-radius: 16px;
+    background: var(--card); padding: 16px 20px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+  details p { color: var(--sub); margin-top: 10px; }
+
+  footer { padding: 48px 0 64px; text-align: center; color: var(--sub); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img class="icon" src="assets/icon.png" alt="InputPilot 아이콘">
+    <h1>한영 전환,<br>이제 신경 쓰지 마세요</h1>
+    <p class="lead">앱을 바꾸면 알맞은 입력소스로 저절로 바뀌고, 누르기 쉬운 키 하나로 바로 전환됩니다. 맥 메뉴 막대에서 조용히 일하는 작은 앱입니다.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/flipclock-flippy/InputPilot-releases/releases/latest">macOS용 내려받기</a>
+      <a class="btn ghost" href="#features">무엇을 하나요?</a>
+    </div>
+    <p class="meta">macOS 14 이상 · Apple 공증 완료</p>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>매일 겪던 작은 불편을 없앱니다</h2>
+    <p class="sub">설정은 한 번, 그다음은 잊고 쓰면 됩니다.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="em">🪟</div>
+        <h3>앱마다 알맞은 입력소스</h3>
+        <p>터미널과 코드 편집기는 영어, 메신저와 메모는 한글. 앱을 바꿀 때마다 InputPilot이 미리 바꿔 둡니다. 메뉴 막대에서 앱별로 고르기만 하면 됩니다.</p>
+      </div>
+      <div class="card">
+        <div class="em">⌘</div>
+        <h3>편한 전환 키</h3>
+        <p>오른쪽 <kbd>⌘</kbd>·<kbd>⌥</kbd> 단독, <kbd>F18</kbd>, 윈도우용 키보드의 <kbd>한/영</kbd> 키 중에서 고르세요. 전환 직후 첫 글자가 씹히지 않도록 다듬었습니다.</p>
+      </div>
+      <div class="card">
+        <div class="em">📄</div>
+        <h3>윈도우에서도 멀쩡한 한글 파일 이름</h3>
+        <p>맥에서 만든 파일을 윈도우로 보내면 이름이 자모로 흩어지곤 합니다. 파일을 끌어다 놓고 「지금 바꾸기」 한 번이면 해결됩니다.</p>
+        <div class="demo"><span class="bad">ㅎㅏㄴㄱㅡㄹ.docx</span>→<span class="good">한글.docx</span></div>
+      </div>
+      <div class="card">
+        <div class="em">⎋</div>
+        <h3>개발자를 위한 키 기능</h3>
+        <p>Vim에서 <kbd>ESC</kbd>를 누르면 영문으로, 2벌식에서 <kbd>₩</kbd> 키로 백틱(<code>`</code>) 입력. 필요한 것만 켜서 쓰고, 게임·원격 데스크톱 같은 앱은 예외로 둘 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>키보드를 다루는 앱이니까, 더 조심스럽게</h2>
+    <p class="sub">믿고 쓸 수 있도록 원칙을 지킵니다.</p>
+    <div class="trust">
+      <div><b>입력 내용은 저장하지 않습니다</b><span>전환 키인지 확인하는 데만 쓰고 바로 버립니다. 기록하거나 보내지 않습니다.</span></div>
+      <div><b>인터넷에 연결하지 않습니다</b><span>통계 수집도, 외부 서버 통신도 없습니다.</span></div>
+      <div><b>Apple 공증</b><span>Developer ID로 서명하고 Apple의 공증을 받아 경고 없이 열립니다.</span></div>
+      <div><b>비밀번호 입력은 건드리지 않습니다</b><span>macOS의 보안 입력 중에는 아무것도 하지 않습니다.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>설치는 1분이면 끝</h2>
+    <p class="sub">처음 실행하면 안내 창이 차근차근 알려 드립니다.</p>
+    <ol class="steps">
+      <li>위의 <b>내려받기</b>에서 DMG 파일을 받아 엽니다.</li>
+      <li>InputPilot을 <b>응용 프로그램</b> 폴더로 끌어다 놓습니다.</li>
+      <li>실행하면 메뉴 막대에 아이콘이 생기고, 시작 안내가 열립니다.</li>
+      <li>전환 키를 쓰려면 안내에 따라 <b>손쉬운 사용</b>과 <b>입력 모니터링</b>을 허용합니다.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>자주 묻는 질문</h2>
+    <p class="sub">&nbsp;</p>
+    <details><summary>왜 손쉬운 사용·입력 모니터링 권한이 필요한가요?</summary>
+      <p>전환 키가 눌렸는지 알아차리고, 그 키가 다른 앱에 전달되지 않게 처리하기 위해서입니다. 앱별 자동 전환과 파일 이름 고치기는 권한 없이도 동작합니다.</p></details>
+    <details><summary>맥 기본 한영 전환(Caps Lock)과 함께 써도 되나요?</summary>
+      <p>네. 기존 방식은 그대로 두고, InputPilot의 전환 키를 추가로 쓰는 것입니다.</p></details>
+    <details><summary>파일 이름을 바꾸면 맥에서는 어떻게 보이나요?</summary>
+      <p>맥에서는 전과 똑같이 보입니다. 이름의 저장 방식만 윈도우가 알아보는 형태로 바꾸고, 파일 내용은 건드리지 않습니다.</p></details>
+    <details><summary>앱스토어에는 없나요?</summary>
+      <p>앱스토어 앱은 키 입력을 다루는 방식이 제한되어, 첫 글자 씹힘 방지 같은 핵심 기능을 그대로 넣을 수 없습니다. 그래서 Apple 공증을 받아 직접 배포합니다.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 csysoft. All rights reserved.</div>
+</footer>
+</body>
+</html>
